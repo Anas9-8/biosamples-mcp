@@ -78,3 +78,15 @@ async def test_natural_search_returns_structured_results():
 
     # Disease should be normalized from the characteristics
     assert result["results"][0]["disease"] == "diabetes"
+
+
+@pytest.mark.asyncio
+async def test_search_uses_filters_and_reports_when_it_was_widened():
+    with patch("src.tools.natural_search_tool.search_samples", new_callable=AsyncMock) as mock_search:
+        mock_search.side_effect = [[], [{"accession": "SAMEA1", "name": "x"}]]
+        result = await run_natural_search_tool({"query": "human blood COVID-19 Germany"})
+    first, second = mock_search.call_args_list
+    assert first.kwargs == {"query": "COVID-19", "filters": {"organism": "Homo sapiens", "tissue": "blood"}}
+    assert second.kwargs["filters"] == {"organism": "Homo sapiens"}
+    assert result["search_widened"] is True
+    assert result["not_filtered"] == ["geographic_location"]

@@ -47,35 +47,19 @@ async def run_natural_search_tool(arguments: dict) -> dict:
     # Grab just the fields the parser found
     extracted = parse_result["extracted"]
 
-    # Build a plain text query string from the extracted fields
-    # The BioSamples API only works reliably with the text= parameter —
-    # structured attr filters are ignored and return 0 results in practice
-    query_parts = []
+    # Organism and tissue become exact filters, the disease stays a text search because
+    # databases store it under many names. Without filters the API ranks unrelated samples first.
+    filters = {key: extracted[key] for key in ("organism", "tissue") if key in extracted}
+    search_text = extracted.get("disease", "") if filters else query
 
-    # Organism goes first — it's the most selective term
-    if "organism" in extracted:
-        query_parts.append(extracted["organism"])
+    raw_results = await search_samples(query=search_text, filters=dict(filters) or None)
 
-    # Tissue narrows down the result set after organism
-    if "tissue" in extracted:
-        query_parts.append(extracted["tissue"])
-
-    # Disease adds further specificity if the user mentioned one
-    if "disease" in extracted:
-        query_parts.append(extracted["disease"])
-
-    # Join all extracted terms into one space-separated query string
-    search_text = " ".join(query_parts) if query_parts else query
-
-    # Run the primary search with the combined text query — no filters
-    raw_results = await search_samples(query=search_text)
-
-    # If the combined query returned nothing, fall back to the first term alone
-    if not raw_results:
-        # Use the first extracted term, or the first word of the original query
-        fallback = query_parts[0] if query_parts else query.split()[0]
-        # Retry with just that single term — broad enough to always get results
-        raw_results = await search_samples(query=fallback)
+    # Nothing found: drop the tissue once, and tell the caller that the search was widened
+    widened = False
+    if not raw_results and "tissue" in filters:
+        del filters["tissue"]
+        widened = True
+        raw_results = await search_samples(query=search_text, filters=dict(filters) or None)
 
     # Normalize each result into a clean summary dict
     normalized = []
@@ -96,7 +80,7 @@ async def run_natural_search_tool(arguments: dict) -> dict:
             # Organism can be in characteristics or at the top level
             "organism": get_char("organism"),
             # Disease uses the full attribute name BioSamples stores
-            "disease": get_char("disease or disorder"),
+            "disease": get_char("disease") or get_char("disease or disorder"),
             "tissue": get_char("tissue"),
             # Collection date is stored under this exact attribute name
             "collection_date": get_char("collection date"),
@@ -108,6 +92,9 @@ async def run_natural_search_tool(arguments: dict) -> dict:
     return {
         "tool": TOOL_NAME,
         "query_interpreted_as": extracted,
+        "search_widened": widened,
+        # The place is recognised but not used as a filter, because few samples store it uniformly
+        "not_filtered": [key for key in ("geographic_location", "collection_date", "age", "sex") if key in extracted],
         "results_count": len(normalized),
         "results": normalized,
     }

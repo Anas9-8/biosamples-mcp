@@ -374,7 +374,7 @@ DIAGRAM_2_HTML = """
     <div style="background:linear-gradient(135deg,#1a7a6e,#2ca02c);color:#fff;border-radius:8px;padding:14px 28px;text-align:center;min-width:420px;box-shadow:0 2px 12px rgba(26,122,110,0.25);">
       <div style="font-weight:700;font-size:14px;">7. Success</div>
       <div style="font-size:12px;opacity:0.9;margin-top:4px;">Real accession assigned by EMBL-EBI</div>
-      <div style="font-size:11px;margin-top:4px;opacity:0.8;">e.g. SAMEA122005222 &nbsp;|&nbsp; SAMEA122005223</div>
+      <div style="font-size:11px;margin-top:4px;opacity:0.8;">e.g. SAMEA112654119</div>
     </div>
   </div>
 
@@ -512,28 +512,3 @@ st.markdown("""
 | Streamlit UI | `ui/app.py` | Visual interface for demos |
 """)
 
-# Divider before live evidence
-st.divider()
-
-# --- Live Evidence section ---
-
-# Section heading
-st.subheader("Live Evidence")
-
-# One sentence introducing the confirmed accessions
-st.write(
-    "The following samples were submitted to the EMBL-EBI BioSamples "
-    "production database during development, confirming end-to-end functionality:"
-)
-
-# Link to the first confirmed accession
-st.markdown(
-    "**SAMEA122005222** — Human blood sample, Germany  \n"
-    "[View on BioSamples](https://www.ebi.ac.uk/biosamples/samples/SAMEA122005222)"
-)
-
-# Link to the second confirmed accession
-st.markdown(
-    "**SAMEA122005223** — Human liver biopsy, London, cirrhosis  \n"
-    "[View on BioSamples](https://www.ebi.ac.uk/biosamples/samples/SAMEA122005223)"
-)

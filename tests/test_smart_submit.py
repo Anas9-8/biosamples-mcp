@@ -53,6 +53,7 @@ async def test_clarifications_fill_missing_fields():
             "clarifications": {
                 "collection_date": "2023-06-15",
             },
+            "confirm": True,
         })
 
     # With the clarification provided, it should now be submitted
@@ -82,6 +83,7 @@ async def test_complete_description_submits_directly():
         result = await run_smart_submit_tool({
             "description": "Human blood sample from Germany 2023 with diabetes",
             "checklist": "default",
+            "confirm": True,
         })
 
     # Should go directly to submitted status
@@ -89,3 +91,16 @@ async def test_complete_description_submits_directly():
 
     # Accession should match our mock return value
     assert result["accession"] == "SAMEA999002"
+
+
+@pytest.mark.asyncio
+async def test_nothing_is_sent_without_confirmation():
+    """A complete description only returns a preview until a person confirms it."""
+    with patch("src.tools.smart_submit_tool.run_submit_tool", new_callable=AsyncMock) as mock_submit:
+        result = await run_smart_submit_tool({"description": "Human blood sample 2023"})
+    mock_submit.assert_not_called()
+    assert result["status"] == "needs_confirmation"
+    # Nobody said the donor was healthy or where the sample came from
+    assert result["preview"]["disease"] == "not provided"
+    assert result["preview"]["geographic_location"] == "not provided"
+    assert result["preview"]["collection_date"] == "2023"

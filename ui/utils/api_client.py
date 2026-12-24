@@ -95,7 +95,7 @@ def submit_sample(metadata: dict) -> dict:
     return _post_tool("submit_biosample", metadata)
 
 
-def smart_submit(description: str, checklist: str = "default", clarifications: dict = None) -> dict:
+def smart_submit(description: str, checklist: str = "default", clarifications: dict = None, confirm: bool = False) -> dict:
     """Call POST /tools/smart_submit_biosample/call with a plain-text description."""
 
     # Start with the required description and checklist fields
@@ -104,6 +104,10 @@ def smart_submit(description: str, checklist: str = "default", clarifications: d
     # Only include clarifications if the caller provided answers to questions
     if clarifications:
         arguments["clarifications"] = clarifications
+
+    # Only sent after a person has checked the preview
+    if confirm:
+        arguments["confirm"] = True
 
     # Delegate to the shared POST helper
     return _post_tool("smart_submit_biosample", arguments)

@@ -58,6 +58,7 @@ async def test_submit_calls_api_with_token(monkeypatch):
 
     # Set a fake token in the environment so the tool doesn't refuse to proceed
     monkeypatch.setenv("AAP_TOKEN", "fake-test-token-123")
+    monkeypatch.setenv("BIOSAMPLES_ALLOW_SUBMIT", "yes")
 
     # Mock the submit_sample client function to return a fake accession
     with patch("src.tools.submit_tool.submit_sample", new_callable=AsyncMock) as mock_submit:
@@ -78,3 +79,17 @@ async def test_submit_calls_api_with_token(monkeypatch):
     # The result should include the accession and a submitted status
     assert result["accession"] == "SAMEA999999"
     assert result["status"] == "submitted"
+
+
+@pytest.mark.asyncio
+async def test_submitting_is_off_by_default(monkeypatch):
+    """Even with a valid token nothing leaves the computer unless a person switched it on."""
+    monkeypatch.setenv("AAP_TOKEN", "fake-test-token-123")
+    monkeypatch.delenv("BIOSAMPLES_ALLOW_SUBMIT", raising=False)
+    with patch("src.tools.submit_tool.submit_sample", new_callable=AsyncMock) as mock_submit:
+        with pytest.raises(ValueError, match="switched off"):
+            await run_submit_tool({
+                "name": "TestSample", "organism": "Homo sapiens", "taxon_id": 9606, "tissue": "blood",
+                "disease": "healthy", "collection_date": "2024", "geographic_location": "Germany",
+            })
+    mock_submit.assert_not_called()

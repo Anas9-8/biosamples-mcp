@@ -158,12 +158,12 @@ st.subheader("Quick Demo")
 # Short instruction so users know what to expect when they click
 st.write("Fetch a real BioSamples record to verify the server is connected.")
 
-# Button to load the sample we submitted during development
-if st.button("Load sample SAMEA122005222"):
+# Button to load one public sample
+if st.button("Load sample SAMEA112654119"):
     # Show a spinner while the API call is in progress
     with st.spinner("Fetching from EMBL-EBI..."):
         # Call the fetch endpoint for our known accession
-        result = fetch_sample("SAMEA122005222")
+        result = fetch_sample("SAMEA112654119")
 
     # Check if the call returned an error
     if "error" in result:
@@ -198,5 +198,5 @@ if st.button("Load sample SAMEA122005222"):
 
         # Direct link to the EMBL-EBI website entry for this sample
         st.markdown(
-            "[View on EMBL-EBI BioSamples](https://www.ebi.ac.uk/biosamples/samples/SAMEA122005222)"
+            "[View on EMBL-EBI BioSamples](https://www.ebi.ac.uk/biosamples/samples/SAMEA112654119)"
         )

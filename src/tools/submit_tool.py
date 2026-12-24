@@ -3,6 +3,7 @@
 # Requires a valid AAP Bearer token — the agent must include it in the environment
 
 import os
+from datetime import datetime, timezone
 
 from src.biosamples_client import submit_sample
 from src.models.sample import SubmitSampleRequest
@@ -81,6 +82,13 @@ async def run_submit_tool(arguments: dict) -> dict:
     # Validate all fields using the Pydantic model — raises on bad input
     request = SubmitSampleRequest(**arguments)
 
+    # BioSamples is a public research archive. Test records there cannot simply be deleted again,
+    # so a real submission has to be switched on by a person outside of the AI's reach.
+    if os.environ.get("BIOSAMPLES_ALLOW_SUBMIT") != "yes":
+        raise ValueError(
+            "Submitting is switched off. Set BIOSAMPLES_ALLOW_SUBMIT=yes only for real samples."
+        )
+
     # Read the auth token from the environment — never accept it as tool input
     token = os.environ.get("AAP_TOKEN", "")
 
@@ -96,8 +104,8 @@ async def run_submit_tool(arguments: dict) -> dict:
     payload = {
         # Sample display name — shown in the BioSamples browser
         "name": request.name,
-        # Release date in ISO 8601 with time and Z suffix — make it public immediately
-        "release": f"{request.collection_date}T00:00:00Z",
+        # Publish now. The collection date can be a plain year, so it is no longer reused here.
+        "release": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         # Characteristics dict — each value is a list with at least one {text} object
         "characteristics": {
             # Organism links to NCBI Taxonomy via ontologyTerms for proper indexing

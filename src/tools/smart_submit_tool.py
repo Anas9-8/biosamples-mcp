@@ -16,6 +16,9 @@ TOOL_DESCRIPTION = (
     "and asks clarification questions for any missing required fields before submitting."
 )
 
+# BioSamples accepts this wording for values nobody recorded
+NOT_PROVIDED = "not provided"
+
 # JSON schema the MCP server and REST API advertise to callers
 TOOL_SCHEMA = {
     "type": "object",
@@ -34,6 +37,11 @@ TOOL_SCHEMA = {
         "clarifications": {
             "type": "object",
             "description": "Answers to clarification questions from a previous call, e.g. {'collection_date': '2023-06-15', 'sex': 'male'}",
+        },
+        # Without this the tool only shows what it would send
+        "confirm": {
+            "type": "boolean",
+            "description": "Set to true only after a person has checked the preview",
         },
     },
     # Only description is required — everything else is optional
@@ -114,16 +122,12 @@ async def run_smart_submit_tool(arguments: dict) -> dict:
         "name": auto_name,
         # organism is guaranteed present — it's required by every checklist
         "organism": metadata.get("organism", "Unknown"),
-        # taxon_id falls back to 9606 (human) if it somehow slipped through validation
-        "taxon_id": int(metadata.get("taxon_id", 9606)),
-        # tissue is optional in the default checklist — use "unknown" as a safe fallback
-        "tissue": metadata.get("tissue", "unknown"),
-        # Default disease to "healthy" if the parser didn't find one
-        "disease": metadata.get("disease", "healthy"),
-        # collection_date is optional in the default checklist — use today as a safe fallback
-        "collection_date": metadata.get("collection_date", "2024-01-01"),
-        # Use "not specified" if location is still unknown after clarification
-        "geographic_location": metadata.get("geographic_location", "not specified"),
+        "taxon_id": int(metadata["taxon_id"]),
+        # Unknown values are written as "not provided" and never guessed
+        "tissue": metadata.get("tissue", NOT_PROVIDED),
+        "disease": metadata.get("disease", NOT_PROVIDED),
+        "collection_date": metadata.get("collection_date", NOT_PROVIDED),
+        "geographic_location": metadata.get("geographic_location", NOT_PROVIDED),
     }
 
     # Add any extra metadata fields that aren't part of the standard schema
@@ -135,6 +139,14 @@ async def run_smart_submit_tool(arguments: dict) -> dict:
     # Only pass additional_metadata if we have any extra fields to include
     if extra_fields:
         submit_args["additional_metadata"] = extra_fields
+
+    # A person has to look at the record before it goes to the public archive
+    if arguments.get("confirm") is not True:
+        return {
+            "status": "needs_confirmation",
+            "preview": submit_args,
+            "missing_recommended": validation["missing_recommended"],
+        }
 
     # Delegate the actual submission to the existing submit tool
     result = await run_submit_tool(submit_args)

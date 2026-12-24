@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the application source code into the container
 COPY src/ ./src/
+COPY checklists/ ./checklists/
 
 # Create a non-root user for security — running as root in containers is bad practice
 RUN useradd --create-home appuser

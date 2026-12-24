@@ -194,6 +194,30 @@ if "clarification_result" in st.session_state:
             st.session_state["description"] = ""
             st.rerun()
 
+    # --- Case 1b: Complete, but a person has to check the record first ---
+    elif tool_result.get("status") == "needs_confirmation":
+        st.subheader("Check before sending")
+        st.warning(
+            "Nothing has been sent yet. BioSamples is a public archive: "
+            "send only real samples, never test data."
+        )
+        for key, value in tool_result.get("preview", {}).items():
+            st.write(f"**{key.replace('_', ' ')}:** {value}")
+
+        if st.button("Send to the public archive"):
+            with st.spinner("Sending..."):
+                sent = smart_submit(
+                    st.session_state.get("description", ""),
+                    checklist=st.session_state.get("clarification_checklist", "default"),
+                    clarifications=st.session_state.get("clarification_answers"),
+                    confirm=True,
+                )
+            if "error" in sent:
+                st.error(sent["error"])
+            else:
+                st.session_state["clarification_result"] = sent.get("result", sent)
+                st.rerun()
+
     # --- Case 2: Missing fields — show extracted metadata and clarification questions ---
     elif tool_result.get("status") == "needs_clarification":
         # Show what the server extracted automatically
@@ -252,7 +276,7 @@ if "clarification_result" in st.session_state:
                 st.session_state["clarification_answers"][field] = answer
 
         # Button to submit the collected answers back to the server
-        submit_with_answers = st.button("Submit with answers", type="primary")
+        submit_with_answers = st.button("Continue with answers", type="primary")
 
         if submit_with_answers:
             # Read all the current answer values from session state
@@ -267,7 +291,7 @@ if "clarification_result" in st.session_state:
             # Only proceed if at least one answer was provided
             if answers:
                 # Call the server again with the description and the user's answers
-                with st.spinner("Submitting sample..."):
+                with st.spinner("Checking answers..."):
                     # Retrieve the original description from session state
                     orig_description = st.session_state.get("description", "")
                     orig_checklist = st.session_state.get("clarification_checklist", "default")

@@ -14,7 +14,7 @@
       ],
       "cwd": "/absolute/path/to/biosamples-mcp",
       "env": {
-        "AAP_TOKEN": "your_ebi_aap_token_here_only_needed_for_submit"
+        "AAP_TOKEN": ""
       }
     }
   }

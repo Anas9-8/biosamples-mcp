@@ -34,21 +34,9 @@ st.divider()
 # Label above the shortcut buttons
 st.caption("Quick load:")
 
-# Two columns for the two pre-set accession buttons
-btn1, btn2 = st.columns(2)
-
-with btn1:
-    # Our own submitted sample — most relevant for demos
-    if st.button("SAMEA122005222  (submitted by us)"):
-        # Store the accession in session state so the input reads it
-        st.session_state["fetch_prefill"] = "SAMEA122005222"
-        st.rerun()
-
-with btn2:
-    # A real well-known human sample from EBI
-    if st.button("SAMEA112654119  (human sample)"):
-        st.session_state["fetch_prefill"] = "SAMEA112654119"
-        st.rerun()
+if st.button("SAMEA112654119  (public human sample)"):
+    st.session_state["fetch_prefill"] = "SAMEA112654119"
+    st.rerun()
 
 # --- Accession input ---
 
@@ -56,7 +44,7 @@ with btn2:
 accession = st.text_input(
     "BioSamples accession",
     value=st.session_state.get("fetch_prefill", ""),
-    placeholder="e.g. SAMEA122005222",
+    placeholder="e.g. SAMEA112654119",
 )
 
 # Primary fetch button

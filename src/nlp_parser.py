@@ -90,6 +90,11 @@ COUNTRY_MAP = {
 REQUIRED_FIELDS = ["organism", "taxon_id", "tissue", "collection_date"]
 
 
+def _has_word(word: str, text: str) -> bool:
+    """True if word stands on its own, so "us" is not found inside "mouse"."""
+    return re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text) is not None
+
+
 def parse_sample_description(text: str) -> dict:
     """Extract BioSamples metadata fields from a plain text description.
 
@@ -118,8 +123,8 @@ def parse_sample_description(text: str) -> dict:
     # --- Tissue detection ---
     # Check multi-word tissues first so "bone marrow" beats "marrow"
     for tissue in TISSUE_KEYWORDS:
-        # Simple substring check is fine here — tissues are specific words
-        if tissue in lower:
+        # Whole words only, so "liver" is not found inside "delivered"
+        if _has_word(tissue, lower):
             # Store just the tissue name as a plain string
             extracted["tissue"] = tissue
             # Only keep the first tissue we find
@@ -129,7 +134,7 @@ def parse_sample_description(text: str) -> dict:
     # COVID-19 needs special handling because of the hyphen
     for disease in DISEASE_KEYWORDS:
         # Case-insensitive check — "covid-19" and "COVID-19" both match
-        if disease.lower() in lower:
+        if _has_word(disease.lower(), lower):
             # Store the disease with its canonical casing
             extracted["disease"] = disease
             # Take the first disease match and stop
@@ -139,13 +144,15 @@ def parse_sample_description(text: str) -> dict:
     # Look for a 4-digit year in the 1900s or 2000s
     year_match = re.search(r"\b((?:19|20)\d{2})\b", text)
     if year_match:
-        # Expand the year to a full ISO date — day and month default to 01
-        extracted["collection_date"] = f"{year_match.group(1)}-01-01"
+        # Keep only what was said. A made-up day and month would be false data.
+        extracted["collection_date"] = year_match.group(1)
 
     # --- Geographic location ---
     # Check every known city/country name against the lowercased text
     for keyword, country in COUNTRY_MAP.items():
-        if keyword in lower:
+        # "us" is also a normal English word, so the country needs capital letters
+        found = _has_word("US", text) if keyword == "us" else _has_word(keyword, lower)
+        if found:
             # Store the normalized country name
             extracted["geographic_location"] = country
             # Stop at first match — one location per sample

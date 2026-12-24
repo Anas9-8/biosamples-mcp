@@ -31,8 +31,8 @@ def test_human_liver_london_2023():
     # Cirrhosis is in the disease keyword list
     assert result["extracted"]["disease"] == "cirrhosis"
 
-    # The year 2023 should expand to 2023-01-01
-    assert result["extracted"]["collection_date"] == "2023-01-01"
+    # Only the year was given, so only the year is stored
+    assert result["extracted"]["collection_date"] == "2023"
 
 
 def test_mouse_kidney_extracts_correct_organism():
@@ -106,3 +106,18 @@ def test_age_and_sex_extraction():
 
     # Blood should be the tissue
     assert result["extracted"]["tissue"] == "blood"
+
+
+def test_mouse_is_not_read_as_united_states():
+    """"mouse" contains the letters "us". It must not add a country."""
+    assert "geographic_location" not in parse_sample_description("Mouse liver 2021")["extracted"]
+    assert "geographic_location" not in parse_sample_description("please send us human blood")["extracted"]
+    assert parse_sample_description("human blood, US")["extracted"]["geographic_location"] == "United States"
+
+
+def test_tissue_only_matches_whole_words():
+    assert "tissue" not in parse_sample_description("human sample delivered in Berlin")["extracted"]
+
+
+def test_year_stays_a_year():
+    assert parse_sample_description("human blood 2023")["extracted"]["collection_date"] == "2023"

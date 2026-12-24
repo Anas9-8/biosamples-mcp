@@ -23,10 +23,9 @@ async def search_samples(
     """
 
     # Build the base query params with search text and result count
-    params = {
-        "text": query,
-        "size": page_size,
-    }
+    params = {"size": page_size}
+    if query:
+        params["text"] = query
 
     # If caller provided filters (organism, disease, tissue), append them
     if filters:

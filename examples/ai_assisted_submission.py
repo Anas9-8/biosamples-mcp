@@ -64,6 +64,10 @@ async def demo_ai_assisted_submission():
         print(f"  Accession: {result['accession']}")
         print(f"  Submitted metadata: {result.get('submitted_metadata', {})}")
 
+    elif result["status"] == "needs_confirmation":
+        # Complete, but nothing was sent: a person has to check it first
+        print(f"\nPlease check before sending: {result['preview']}")
+
     elif result["status"] == "needs_clarification":
         # Still missing fields even after clarification — tell the user
         print("\nStill missing required fields:")
@@ -96,9 +100,9 @@ async def demo_with_all_fields():
 
     # Show the result — should go straight to submitted or needs_clarification
     print(f"Result status: {result['status']}")
-    if result["status"] == "submitted":
-        # Print the accession from the (mocked or real) submission
-        print(f"Accession: {result['accession']}")
+    if result["status"] == "needs_confirmation":
+        # Nothing was sent: a person has to check this first
+        print(f"Please check before sending: {result['preview']}")
     else:
         # Show what's still missing so the user knows what to add to the description
         print(f"Still missing: {result.get('missing_required', [])}")
