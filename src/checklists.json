@@ -1,0 +1,4 @@
+{
+  "basic": {"required": ["organism", "material", "collection_date", "country"], "recommended": ["disease"]},
+  "human": {"required": ["organism", "material", "collection_date", "country", "sex", "age"], "recommended": ["disease"]}
+}

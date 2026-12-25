@@ -1,49 +1,100 @@
-# biosamples-mcp
+<a href="https://anas9-8.github.io/biosamples/"><img src="docs/bild.jpg" width="100%" alt="A sample store in the evening: notebook, label printer, freezer box and a screen with recognised details"></a>
 
-Labs often describe samples in free text. This tool turns one sentence into a structured sample record, **asks for what is missing**, and searches the public EMBL-EBI BioSamples archive. An AI assistant can use it through MCP (Model Context Protocol).
+<h1 align="center">biosamples-mcp: samples nobody has to guess about</h1>
 
-[![A notebook, a recogniser and a labelled sample tube in 3D](docs/bild.jpg)](https://anas9-8.github.io/biosamples/)
+<p align="center">Turns one sentence about a sample into a complete record and <b>asks for what is missing</b>. An AI assistant can use it too.</p>
 
-**[Try it in your browser](https://anas9-8.github.io/biosamples/)** (German and English, nothing to install)
+<p align="center"><a href="https://anas9-8.github.io/biosamples/"><img src="docs/demo.svg" height="48" alt="Open the 3D demo"></a></p>
 
-![Flow from input to output](docs/ablauf.svg)
+<p align="center"><code>Python</code> <code>MCP</code> <code>REST API</code> <code>JSON</code> <code>pytest</code> <code>BPMN 2.0</code> <code>GitHub Actions</code></p>
 
-## The problem
+> [!TIP]
+> **50 of 50.** That many blood samples related to diabetes, looked at in the public archive, state neither the country nor the date. Later nobody can add it. Write a sentence of your own in the demo and see what it asks you.
 
-A public sample archive is only useful when every record has the same fields. People write "liver biopsy from a patient in London" instead. An AI assistant that fills the gaps by guessing makes it worse. This tool only fills in what it can read, and asks for the rest.
+<table><tr><td width="33%" valign="top"><b>The problem</b><br><br>A sample without place and date cannot be used again safely. Yet in public archives this is common, because nobody asked while the researcher still knew.</td><td width="33%" valign="top"><b>The tool</b><br><br>reads a sentence in English or German, checks it against a list of required details and asks one question for every gap. It never guesses.</td><td width="33%" valign="top"><b>The result</b><br><br>A record in the format of the BioSamples archive of EMBL-EBI. A person checks it and submits it there. This tool cannot send anything.</td></tr></table>
 
-## Run it on your computer
+## How it works
 
-You need Python 3.11 or newer.
+![BPMN plan of the project](docs/prozess.svg)
+
+The AI assistant may talk, but the fixed rules decide whether something is missing, and a person answers. The plan is a real BPMN 2.0 file: [docs/prozess.bpmn](docs/prozess.bpmn). It opens, for example, at [bpmn.io](https://demo.bpmn.io/).
+
+## The gap in the archive
+
+Asked with this tool on 2026-12-24:
+
+| Question to the archive | Looked at | Fits | Country or date missing | Does not fit |
+|---|---|---|---|---|
+| Human blood samples collected in Europe after 2020 related to diabetes | 50 | 0 | 50 | 0 |
+| Mouse liver samples after 2015 | 60 | 0 | 60 | 0 |
+| Human lung cancer tissue from Germany | 60 | 0 | 39 | 21 |
+
+EMBL-EBI published a [project idea for Google Summer of Code 2026](https://www.ebi.ac.uk/about/events/events/public-event/2025/2026-google-summer-of-code/) about exactly this.
+
+## Three tools for an AI assistant
+
+MCP (Model Context Protocol) is an open way to give an assistant tools. This server offers three:
+
+| Tool | What it does |
+|---|---|
+| `describe_sample` | reads a sentence, returns questions or the finished record. Every detail keeps the words it came from |
+| `search_biosamples` | searches the archive with a sentence and says which records do not state place or time |
+| `fetch_biosample` | reads one public sample and lists what its description lacks |
+
+## Files and folders
+
+```text
+src/parser.py         finds the details in a sentence
+src/words.json        the words it knows
+src/record.py         checks, asks, builds the record
+src/checklists.json   which details are required
+src/archive.py        reads from the archive, at most three requests per second
+src/mcp_server.py     the three tools for an assistant
+tests/                use prepared answers and need no internet
+```
+
+## Run it
+
+<details>
+<summary><b>In the terminal (Python 3.11 or newer)</b></summary>
 
 ```bash
 git clone https://github.com/Anas9-8/biosamples-mcp.git
 cd biosamples-mcp
 pip install -r requirements.txt
-uvicorn src.server:app          # API with documentation at http://localhost:8000/docs
+python -m src "Human blood sample from Heidelberg"
 ```
 
-Optional web page, in a second terminal: `pip install -r requirements-ui.txt`, then `streamlit run ui/app.py`. With Docker: `cp .env.example .env`, then `docker compose up --build`.
+</details>
 
-To use it in Claude Desktop, copy `examples/claude_desktop_config.json` into its settings and correct the folder.
+<details>
+<summary><b>With an AI assistant such as Claude Desktop</b></summary>
 
-## The five tools
+Add this to the settings of the assistant and correct the folder:
 
-| Tool | What it does |
-|---|---|
-| `search_biosamples` | keyword search |
-| `fetch_biosample` | shows one record by its number |
-| `natural_search_biosamples` | turns a sentence into search filters |
-| `smart_submit_biosample` | reads a sentence, asks for missing details, shows a preview |
-| `submit_biosample` | sends a complete record, **switched off** unless `BIOSAMPLES_ALLOW_SUBMIT=yes` |
+```json
+{"mcpServers": {"biosamples": {"command": "python", "args": ["-m", "src.mcp_server"], "cwd": "C:/path/to/biosamples-mcp"}}}
+```
 
-Tests: `pytest`. The search and fetch tests read from the real archive and need the internet. No test sends anything.
+</details>
 
-## Limitations
+<details>
+<summary><b>Tests</b></summary>
 
-- The recogniser uses short English word lists for three organisms, not an AI model. Anything else is asked.
-- It knows no spelling mistakes and no negation: "no diabetes" is read as diabetes.
-- Searching needs the internet and depends on the archive being reachable.
-- BioSamples is public and permanent. Please never send test records. Early development of this project did that, which is why sending is now switched off and needs a confirmed preview.
+```bash
+pytest
+```
 
-This is an independent project and not affiliated with EMBL-EBI. This project was built with the help of AI tools. Simple explanation in German: [ERKLAERUNG.md](ERKLAERUNG.md).
+The browser version answers 26 shared test sentences exactly like the Python code.
+
+</details>
+
+## Limits
+
+- It uses short word lists, not an AI model: 3 organisms, 16 materials, 14 entries for diseases, 17 countries. Anything else is asked. It does not correct spelling mistakes.
+- Place and time are compared only for the first 60 records of an answer.
+- The two checklists are my own short examples, not official ones of the archive.
+- Early in development, test records were sent to the public archive by mistake. That is why this version cannot send at all.
+- An independent project, not affiliated with EMBL-EBI.
+
+Built with the help of AI tools. Simple explanation in German, with interview questions: [ERKLAERUNG.md](ERKLAERUNG.md).

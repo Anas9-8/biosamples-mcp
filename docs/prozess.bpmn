@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="definitions_biosamples" targetNamespace="https://anas9-8.github.io/biosamples">
+<bpmn:collaboration id="collaboration_biosamples"><bpmn:participant id="pool_biosamples" name="Describe a sample" processRef="process_biosamples"/></bpmn:collaboration>
+<bpmn:process id="process_biosamples" name="One sentence becomes a complete record" isExecutable="false">
+<bpmn:laneSet id="lanes_biosamples"><bpmn:lane id="lane_1" name="Researcher"><bpmn:flowNodeRef>start</bpmn:flowNodeRef><bpmn:flowNodeRef>j1</bpmn:flowNodeRef><bpmn:flowNodeRef>antwort</bpmn:flowNodeRef><bpmn:flowNodeRef>ansehen</bpmn:flowNodeRef><bpmn:flowNodeRef>ende</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="lane_2" name="AI assistant"><bpmn:flowNodeRef>ruft</bpmn:flowNodeRef><bpmn:flowNodeRef>frage</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="lane_3" name="biosamples-mcp (Python)"><bpmn:flowNodeRef>erkennen</bpmn:flowNodeRef><bpmn:flowNodeRef>vergleich</bpmn:flowNodeRef><bpmn:flowNodeRef>fehlt</bpmn:flowNodeRef><bpmn:flowNodeRef>bauen</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+<bpmn:startEvent id="start" name="One sentence"><bpmn:outgoing>flow_1</bpmn:outgoing></bpmn:startEvent>
+<bpmn:exclusiveGateway id="j1"><bpmn:incoming>flow_1</bpmn:incoming><bpmn:incoming>flow_8</bpmn:incoming><bpmn:outgoing>flow_2</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:serviceTask id="ruft" name="Call the tool&#10;(MCP)"><bpmn:incoming>flow_2</bpmn:incoming><bpmn:outgoing>flow_3</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:scriptTask id="erkennen" name="Recognise facts&#10;(parser.py)"><bpmn:incoming>flow_3</bpmn:incoming><bpmn:outgoing>flow_4</bpmn:outgoing><bpmn:property id="link_woerter_1_place" name="__targetRef_placeholder"/><bpmn:dataInputAssociation id="link_woerter_1"><bpmn:sourceRef>woerter</bpmn:sourceRef><bpmn:targetRef>link_woerter_1_place</bpmn:targetRef></bpmn:dataInputAssociation></bpmn:scriptTask>
+<bpmn:dataObjectReference id="woerter" name="Word list&#10;words.json" dataObjectRef="woerter_object"/><bpmn:dataObject id="woerter_object"/>
+<bpmn:businessRuleTask id="vergleich" name="Apply checklist&#10;(record.py)"><bpmn:incoming>flow_4</bpmn:incoming><bpmn:outgoing>flow_5</bpmn:outgoing><bpmn:property id="link_checkliste_1_place" name="__targetRef_placeholder"/><bpmn:dataInputAssociation id="link_checkliste_1"><bpmn:sourceRef>checkliste</bpmn:sourceRef><bpmn:targetRef>link_checkliste_1_place</bpmn:targetRef></bpmn:dataInputAssociation></bpmn:businessRuleTask>
+<bpmn:dataObjectReference id="checkliste" name="Required fields&#10;checklists.json" dataObjectRef="checkliste_object"/><bpmn:dataObject id="checkliste_object"/>
+<bpmn:exclusiveGateway id="fehlt" name="Anything missing?"><bpmn:incoming>flow_5</bpmn:incoming><bpmn:outgoing>flow_6</bpmn:outgoing><bpmn:outgoing>flow_9</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:sendTask id="frage" name="Ask about the gap"><bpmn:incoming>flow_6</bpmn:incoming><bpmn:outgoing>flow_7</bpmn:outgoing></bpmn:sendTask>
+<bpmn:userTask id="antwort" name="Answer the question"><bpmn:incoming>flow_7</bpmn:incoming><bpmn:outgoing>flow_8</bpmn:outgoing></bpmn:userTask>
+<bpmn:scriptTask id="bauen" name="Build the record&#10;(record.py)"><bpmn:incoming>flow_9</bpmn:incoming><bpmn:outgoing>flow_10</bpmn:outgoing><bpmn:dataOutputAssociation id="link_satz_1"><bpmn:targetRef>satz</bpmn:targetRef></bpmn:dataOutputAssociation></bpmn:scriptTask>
+<bpmn:dataObjectReference id="satz" name="Record&#10;JSON" dataObjectRef="satz_object"/><bpmn:dataObject id="satz_object"/>
+<bpmn:userTask id="ansehen" name="Check and submit yourself"><bpmn:incoming>flow_10</bpmn:incoming><bpmn:outgoing>flow_11</bpmn:outgoing></bpmn:userTask>
+<bpmn:endEvent id="ende" name="Can be found"><bpmn:incoming>flow_11</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="flow_1" sourceRef="start" targetRef="j1"/>
+<bpmn:sequenceFlow id="flow_2" sourceRef="j1" targetRef="ruft"/>
+<bpmn:sequenceFlow id="flow_3" sourceRef="ruft" targetRef="erkennen"/>
+<bpmn:sequenceFlow id="flow_4" sourceRef="erkennen" targetRef="vergleich"/>
+<bpmn:sequenceFlow id="flow_5" sourceRef="vergleich" targetRef="fehlt"/>
+<bpmn:sequenceFlow id="flow_6" name="yes" sourceRef="fehlt" targetRef="frage"/>
+<bpmn:sequenceFlow id="flow_7" sourceRef="frage" targetRef="antwort"/>
+<bpmn:sequenceFlow id="flow_8" sourceRef="antwort" targetRef="j1"/>
+<bpmn:sequenceFlow id="flow_9" name="no" sourceRef="fehlt" targetRef="bauen"/>
+<bpmn:sequenceFlow id="flow_10" sourceRef="bauen" targetRef="ansehen"/>
+<bpmn:sequenceFlow id="flow_11" sourceRef="ansehen" targetRef="ende"/>
+</bpmn:process>
+<bpmndi:BPMNDiagram id="diagram_biosamples"><bpmndi:BPMNPlane id="plane_biosamples" bpmnElement="collaboration_biosamples">
+<bpmndi:BPMNShape id="pool_biosamples_di" bpmnElement="pool_biosamples" isHorizontal="true"><dc:Bounds x="4" y="48" width="1171" height="578"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lane_1_di" bpmnElement="lane_1" isHorizontal="true"><dc:Bounds x="34" y="48" width="1141" height="146"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lane_2_di" bpmnElement="lane_2" isHorizontal="true"><dc:Bounds x="34" y="194" width="1141" height="140"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lane_3_di" bpmnElement="lane_3" isHorizontal="true"><dc:Bounds x="34" y="334" width="1141" height="292"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="145" y="101" width="40" height="40"/><bpmndi:BPMNLabel><dc:Bounds x="103" y="145" width="124" height="30"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="j1_di" bpmnElement="j1" isMarkerVisible="true"><dc:Bounds x="299" y="102" width="38" height="38"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="ruft_di" bpmnElement="ruft"><dc:Bounds x="242" y="216" width="152" height="96"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="erkennen_di" bpmnElement="erkennen"><dc:Bounds x="242" y="364" width="152" height="96"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="woerter_di" bpmnElement="woerter"><dc:Bounds x="297" y="532" width="42" height="52"/><bpmndi:BPMNLabel><dc:Bounds x="256" y="588" width="124" height="30"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="vergleich_di" bpmnElement="vergleich"><dc:Bounds x="439" y="364" width="152" height="96"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="checkliste_di" bpmnElement="checkliste"><dc:Bounds x="494" y="532" width="42" height="52"/><bpmndi:BPMNLabel><dc:Bounds x="453" y="588" width="124" height="30"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="fehlt_di" bpmnElement="fehlt" isMarkerVisible="true"><dc:Bounds x="679" y="383" width="58" height="58"/><bpmndi:BPMNLabel><dc:Bounds x="646" y="349" width="124" height="30"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="frage_di" bpmnElement="frage"><dc:Bounds x="632" y="216" width="152" height="96"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="antwort_di" bpmnElement="antwort"><dc:Bounds x="632" y="73" width="152" height="96"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="bauen_di" bpmnElement="bauen"><dc:Bounds x="837" y="364" width="152" height="96"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="satz_di" bpmnElement="satz"><dc:Bounds x="892" y="532" width="42" height="52"/><bpmndi:BPMNLabel><dc:Bounds x="851" y="588" width="124" height="30"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="ansehen_di" bpmnElement="ansehen"><dc:Bounds x="837" y="73" width="152" height="96"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="ende_di" bpmnElement="ende"><dc:Bounds x="1060" y="101" width="40" height="40"/><bpmndi:BPMNLabel><dc:Bounds x="1018" y="145" width="124" height="30"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="flow_1_di" bpmnElement="flow_1"><di:waypoint x="185" y="121"/><di:waypoint x="299" y="121"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="flow_2_di" bpmnElement="flow_2"><di:waypoint x="318" y="140"/><di:waypoint x="318" y="216"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="flow_3_di" bpmnElement="flow_3"><di:waypoint x="318" y="312"/><di:waypoint x="318" y="364"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="flow_4_di" bpmnElement="flow_4"><di:waypoint x="394" y="412"/><di:waypoint x="439" y="412"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="flow_5_di" bpmnElement="flow_5"><di:waypoint x="591" y="412"/><di:waypoint x="679" y="412"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="flow_6_di" bpmnElement="flow_6"><di:waypoint x="708" y="383"/><di:waypoint x="708" y="312"/><bpmndi:BPMNLabel><dc:Bounds x="714" y="359" width="32" height="18"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="flow_7_di" bpmnElement="flow_7"><di:waypoint x="708" y="216"/><di:waypoint x="708" y="169"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="flow_8_di" bpmnElement="flow_8"><di:waypoint x="632" y="121"/><di:waypoint x="337" y="121"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="flow_9_di" bpmnElement="flow_9"><di:waypoint x="737" y="412"/><di:waypoint x="837" y="412"/><bpmndi:BPMNLabel><dc:Bounds x="742" y="390" width="24" height="18"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="flow_10_di" bpmnElement="flow_10"><di:waypoint x="913" y="364"/><di:waypoint x="913" y="169"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="flow_11_di" bpmnElement="flow_11"><di:waypoint x="989" y="121"/><di:waypoint x="1060" y="121"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="link_woerter_1_di" bpmnElement="link_woerter_1"><di:waypoint x="318" y="532"/><di:waypoint x="318" y="460"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="link_checkliste_1_di" bpmnElement="link_checkliste_1"><di:waypoint x="515" y="532"/><di:waypoint x="515" y="460"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="link_satz_1_di" bpmnElement="link_satz_1"><di:waypoint x="913" y="460"/><di:waypoint x="913" y="532"/></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

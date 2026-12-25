@@ -1,0 +1,65 @@
+{
+  "organism": {
+    "Homo sapiens": {"taxon": 9606, "words": ["homo sapiens", "human", "humans", "patient", "patients", "patientin", "donor", "spender", "spenderin", "person", "mensch", "menschlich", "menschliche", "menschliches", "man", "woman", "mann", "frau"]},
+    "Mus musculus": {"taxon": 10090, "words": ["mus musculus", "mouse", "mice", "murine", "maus", "mäuse"]},
+    "Rattus norvegicus": {"taxon": 10116, "words": ["rattus norvegicus", "rat", "rats", "ratte", "ratten"]}
+  },
+  "material": {
+    "bone marrow": ["bone marrow", "knochenmark"],
+    "lymph node": ["lymph node", "lymph nodes", "lymphknoten"],
+    "blood": ["blood", "blut", "blutprobe", "blutproben"],
+    "plasma": ["plasma"],
+    "serum": ["serum"],
+    "urine": ["urine", "urin", "urinprobe"],
+    "saliva": ["saliva", "speichel", "speichelprobe"],
+    "liver": ["liver", "leber", "leberbiopsie"],
+    "kidney": ["kidney", "niere", "nierenbiopsie"],
+    "lung": ["lung", "lunge", "lungenbiopsie"],
+    "brain": ["brain", "gehirn"],
+    "heart": ["heart", "herz"],
+    "skin": ["skin", "haut", "hautbiopsie"],
+    "muscle": ["muscle", "muskel"],
+    "spleen": ["spleen", "milz"],
+    "pancreas": ["pancreas", "bauchspeicheldrüse"]
+  },
+  "disease": {
+    "COVID-19": ["covid-19", "covid", "corona"],
+    "lung cancer": ["lung cancer", "lungenkrebs"],
+    "breast cancer": ["breast cancer", "brustkrebs"],
+    "liver cancer": ["liver cancer", "leberkrebs"],
+    "cancer": ["cancer", "krebs"],
+    "leukemia": ["leukemia", "leukaemia", "leukämie"],
+    "diabetes": ["diabetes", "diabetic"],
+    "cirrhosis": ["liver cirrhosis", "cirrhosis", "leberzirrhose", "zirrhose"],
+    "hepatitis": ["hepatitis"],
+    "tuberculosis": ["tuberculosis", "tuberkulose"],
+    "malaria": ["malaria"],
+    "Alzheimer's disease": ["alzheimer's disease", "alzheimer's", "alzheimer"],
+    "Parkinson's disease": ["parkinson's disease", "parkinson's", "parkinson"],
+    "healthy": ["healthy", "gesund", "gesunde", "gesunden", "gesunder"]
+  },
+  "country": {
+    "Germany": {"europe": true, "words": ["germany", "german", "deutschland", "heidelberg", "mannheim", "berlin", "munich", "münchen"]},
+    "United Kingdom": {"europe": true, "words": ["united kingdom", "uk", "england", "großbritannien", "london", "cambridge"]},
+    "France": {"europe": true, "words": ["france", "frankreich", "paris"]},
+    "Italy": {"europe": true, "words": ["italy", "italien", "rome", "rom"]},
+    "Spain": {"europe": true, "words": ["spain", "spanien", "madrid", "barcelona"]},
+    "Netherlands": {"europe": true, "words": ["netherlands", "niederlande", "amsterdam"]},
+    "Sweden": {"europe": true, "words": ["sweden", "schweden", "stockholm"]},
+    "Switzerland": {"europe": true, "words": ["switzerland", "schweiz", "basel", "zurich", "zürich"]},
+    "Austria": {"europe": true, "words": ["austria", "österreich", "vienna", "wien"]},
+    "Denmark": {"europe": true, "words": ["denmark", "dänemark", "copenhagen"]},
+    "Finland": {"europe": true, "words": ["finland", "finnland", "helsinki"]},
+    "Poland": {"europe": true, "words": ["poland", "polen", "warsaw"]},
+    "USA": {"europe": false, "words": ["united states", "usa", "america", "new york", "boston"]},
+    "China": {"europe": false, "words": ["china", "beijing", "shanghai"]},
+    "Japan": {"europe": false, "words": ["japan", "tokyo"]},
+    "India": {"europe": false, "words": ["india", "indien"]},
+    "Brazil": {"europe": false, "words": ["brazil", "brasilien"]}
+  },
+  "months": {
+    "january": 1, "januar": 1, "february": 2, "februar": 2, "march": 3, "märz": 3, "april": 4, "may": 5, "mai": 5,
+    "june": 6, "juni": 6, "july": 7, "juli": 7, "august": 8, "september": 9, "october": 10, "oktober": 10,
+    "november": 11, "december": 12, "dezember": 12
+  }
+}

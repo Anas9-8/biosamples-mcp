@@ -2,22 +2,23 @@
 
 ## Was macht das Projekt?
 
-Forschende beschreiben Proben oft mit einem Satz. Eine Datenbank braucht aber feste Felder. Das Programm macht aus dem Satz einen sauberen Datensatz. Fehlt etwas, fragt es nach.
+Forschende beschreiben Proben oft mit einem Satz. Später fehlen Angaben, und die Probe ist wertlos. Das Programm macht aus dem Satz einen vollständigen Datensatz. Fehlt etwas, fragt es sofort nach.
 
 ## Schritt für Schritt
 
-1. Der Mensch schreibt einen Satz, zum Beispiel „Human liver biopsy from London“.
-2. Das Programm sucht bekannte Wörter: Organismus, Gewebe, Krankheit, Land, Jahr.
-3. Eine Prüfliste zeigt, welche Pflichtangaben fehlen.
-4. Das Programm fragt danach. Es erfindet keine Werte.
-5. Am Ende steht ein Datensatz oder eine Suche im öffentlichen Archiv BioSamples.
+1. Die Forscherin schreibt einen Satz, zum Beispiel „Leber einer Maus aus München, 14.03.2024“.
+2. Das Programm sucht bekannte Wörter: Lebewesen, Material, Datum, Land, Krankheit.
+3. Zu jeder Angabe merkt es sich das Wort, aus dem sie stammt.
+4. Eine Prüfliste zeigt, was fehlt oder nicht stimmen kann, zum Beispiel der 31. Februar.
+5. Das Programm fragt nach. Bei „Mensch oder Maus“ entscheidet es nicht selbst.
+6. Am Ende steht ein Datensatz im Format des Archivs. Einreichen muss ihn ein Mensch.
 
 ## Warum diese Werkzeuge?
 
-- **MCP:** Eine Schnittstelle, über die ein KI-Assistent Werkzeuge benutzen kann.
-- **FastAPI:** Damit kann man die gleichen Funktionen auch über das Web benutzen.
+- **MCP:** eine offene Schnittstelle. Damit kann ein KI-Assistent das Werkzeug benutzen.
 - **Wortlisten statt KI:** Das Ergebnis ist immer gleich und leicht zu prüfen.
-- **Pydantic:** Es prüft, ob die Eingaben die richtige Form haben.
+- **Feste Prüflisten:** Der Assistent darf reden, aber die Regeln prüfen.
+- **Archiv nur lesen:** So können keine Testdaten mehr öffentlich werden.
 
 ## 10 Fragen im Vorstellungsgespräch
 
@@ -29,25 +30,25 @@ Model Context Protocol. Ein Standard, mit dem ein KI-Assistent Programme aufrufe
 
 Ein öffentliches Archiv am EMBL-EBI. Dort stehen Beschreibungen von biologischen Proben.
 
-**3. Benutzt die Erkennung KI?**
+**3. Gibt es das Problem wirklich?**
+
+Ja. Ich habe mit dem Werkzeug nach Blutproben zu Diabetes gesucht. 50 von 50 nennen weder Land noch Datum.
+
+**4. Benutzt die Erkennung KI?**
 
 Nein. Sie benutzt Wortlisten. Die KI ist der Assistent, der das Werkzeug aufruft.
 
-**4. Was passiert, wenn eine Angabe fehlt?**
+**5. Warum darf die KI nicht selbst antworten?**
 
-Das Programm fragt nach. Es rät nicht.
+Sie könnte etwas erfinden. Eine falsche Angabe ist schlimmer als eine fehlende.
 
-**5. Warum ist das Senden ausgeschaltet?**
+**6. Was passiert bei „kein Diabetes“?**
 
-Das Archiv ist öffentlich. Während der Entwicklung sind Testdaten dort gelandet. Das war ein Fehler. Jetzt braucht es einen Schalter und eine Bestätigung.
+Das Programm erkennt einfache Verneinungen und trägt keine Krankheit ein.
 
-**6. Welche Fehler macht die Erkennung?**
+**7. Warum kann das Programm nichts senden?**
 
-Sie versteht keine Verneinung. „No diabetes“ wird als Diabetes gelesen. Darum prüft ein Mensch die Vorschau.
-
-**7. Wie haben Sie getestet?**
-
-Mit 28 automatischen Tests. Einige lesen aus dem echten Archiv, keiner sendet etwas.
+Das Archiv ist öffentlich. Während der Entwicklung sind Testdaten dort gelandet. Das war ein Fehler. Darum habe ich das Senden entfernt.
 
 **8. Was hat das mit Ihrer Ausbildung zu tun?**
 
@@ -55,16 +56,16 @@ Als BTA kennt man Proben und ihre Beschriftung. Man weiß, welche Angaben späte
 
 **9. Was würden Sie als Nächstes verbessern?**
 
-Mehr Organismen und die Prüflisten direkt vom Archiv laden.
+Die offiziellen Prüflisten des Archivs laden und mehr Lebewesen kennen.
 
 **10. Welchen Teil hat KI geschrieben?**
 
-Ein großer Teil des Codes entstand mit KI-Werkzeugen. Die Tests sichern das Verhalten ab.
+Ein großer Teil des Codes entstand mit KI-Werkzeugen. Ich habe die Aufgabe festgelegt, und Tests prüfen das Ergebnis. Die Teile und ihre Grenzen kann ich erklären.
 
 ## Vorführung in 2 Minuten
 
-1. Seite öffnen. Problem nennen: Freitext passt nicht in eine Datenbank.
-2. Den Beispielsatz zeigen. Die erkannten Wörter werden markiert.
-3. Das Röhrchen wartet: Das Jahr fehlt. Jahr eintragen, das Röhrchen kommt in die Box.
-4. Eine aufgezeichnete Suche zeigen.
-5. Ehrlich sagen: Wortlisten, keine KI, und Senden ist ausgeschaltet.
+1. Die Seite öffnen und den Rundgang starten: Satz, verstehen, nachfragen, Etikett, Gefrierbox.
+2. „Ort und Datum fehlen“ wählen. Es gibt kein Etikett.
+3. Unten die zwei Fragen beantworten. Jetzt ist der Datensatz fertig.
+4. Die Zahl zeigen: So viele öffentliche Proben haben weder Land noch Datum.
+5. Ehrlich sagen: kurze Wortlisten, eigene Prüfliste, nichts wird gesendet.
