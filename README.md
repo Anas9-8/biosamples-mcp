@@ -4,7 +4,12 @@
 
 <p align="center">Turns one sentence about a sample into a complete record and <b>asks for what is missing</b>. An AI assistant can use it too.</p>
 
-<p align="center"><a href="https://anas9-8.github.io/biosamples/"><img src="docs/demo.svg" height="48" alt="Open the 3D demo"></a></p>
+<p align="center"><a href="https://anas9-8.github.io/biosamples/"><img src="docs/demo.svg" height="48" alt="Try it live in the browser"></a></p>
+
+> [!IMPORTANT]
+> **This is a working program, not only a 3D animation.**
+> **[▶ Try it yourself](https://anas9-8.github.io/biosamples/#eigene)** – describe a sample in one sentence and see the record and what is still missing. No sign-up.
+> The 3D room above the tool explains how the process works.
 
 <p align="center"><code>Python</code> <code>MCP</code> <code>REST API</code> <code>JSON</code> <code>pytest</code> <code>BPMN 2.0</code> <code>GitHub Actions</code></p>
 
